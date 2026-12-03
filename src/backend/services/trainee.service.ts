@@ -6,7 +6,6 @@ import { TraineeSearchParams } from "../validators/trainee.validator";
 import { TraineeListing, PlanTier } from "@/lib/giatmara-data";
 
 const TIER_PRIORITY: Record<PlanTier, number> = {
-  PREMIUM: 4,
   PRO: 3,
   BASIC: 2,
   TRIAL: 1,

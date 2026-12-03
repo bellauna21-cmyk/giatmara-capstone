@@ -20,8 +20,8 @@ export function validateCheckoutInput(body: Record<string, unknown>): {
     return { valid: false, error: "traineeId is required." };
   }
 
-  if (!["BASIC", "PRO", "PREMIUM"].includes(planTier)) {
-    return { valid: false, error: "Invalid subscription tier. Choose BASIC, PRO, or PREMIUM." };
+  if (!["TRIAL", "BASIC", "PRO"].includes(planTier)) {
+    return { valid: false, error: "Invalid subscription tier. Choose TRIAL, BASIC, or PRO." };
   }
 
   return {

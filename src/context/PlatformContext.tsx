@@ -11,10 +11,13 @@ import {
 import { Language } from "@/lib/i18n";
 
 export type AuthRole = "GUEST" | "TRAINEE" | "ADMIN";
+export type ThemeMode = "light" | "dark";
 
 interface PlatformContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
+  theme: ThemeMode;
+  toggleTheme: () => void;
   authRole: AuthRole;
   setAuthRole: (role: AuthRole) => void;
   logout: () => void;
@@ -36,17 +39,76 @@ const PlatformContext = createContext<PlatformContextType | undefined>(
 );
 
 const STORAGE_KEYS = {
-  TRAINEES: "giatmara_skillshub_trainees_v2",
-  SKILLS: "giatmara_skillshub_skills_v2",
-  CURRENT_TRAINEE_ID: "giatmara_skillshub_current_id_v2",
-  LANGUAGE: "giatmara_skillshub_lang_v2",
-  AUTH_ROLE: "giatmara_skillshub_auth_role_v2",
+  TRAINEES: "skillhub_trainees_v8",
+  DELETED_IDS: "skillhub_deleted_ids_v8",
+  SKILLS: "skillhub_skills_v8",
+  CURRENT_TRAINEE_ID: "skillhub_current_id_v8",
+  LANGUAGE: "skillhub_lang_v8",
+  AUTH_ROLE: "skillhub_auth_role_v8",
+  THEME: "skillhub_theme_v1",
 };
+
+function mergeWithSeedTrainees(
+  saved: TraineeListing[],
+  deletedIds: string[]
+): TraineeListing[] {
+  const deletedSet = new Set(deletedIds);
+  const seedMap = new Map(INITIAL_TRAINEES.map((s) => [s.id, s]));
+  const cleanedSaved = saved
+    .filter((t) => !deletedSet.has(t.id))
+    .map((t) => {
+      const normalizedTier =
+        (t.planTier as string) === "PREMIUM" ? "PRO" : t.planTier;
+      const seed = seedMap.get(t.id);
+      if (seed) {
+        const needsClean =
+          /(GIATMARA|IKM|KKTM|ILP|TVET|Wireman|Chargeman)/i.test(
+            `${t.headline} ${t.bio} ${t.certifications.join(" ")}`
+          ) ||
+          (t.id === "tr-101" && t.email !== "pakar@skillhub.my");
+        if (needsClean) {
+          return {
+            ...t,
+            planTier: normalizedTier,
+            email: seed.email,
+            headline: seed.headline,
+            bio: seed.bio,
+            certifications: seed.certifications,
+            giatmaraCenter: seed.giatmaraCenter,
+            trialStatus: t.trialStatus ?? seed.trialStatus,
+            trialEndsAt: seed.trialEndsAt || t.trialEndsAt,
+          };
+        }
+      }
+      return {
+        ...t,
+        planTier: normalizedTier,
+      };
+    });
+  const savedIds = new Set(cleanedSaved.map((t) => t.id));
+  const missingSeeds = INITIAL_TRAINEES.filter(
+    (seed) => !savedIds.has(seed.id) && !deletedSet.has(seed.id)
+  );
+  return [...cleanedSaved, ...missingSeeds];
+}
+
+function mergeWithSeedSkills(saved: GiatmaraSkill[]): GiatmaraSkill[] {
+  const seedMap = new Map(GIATMARA_SKILLS.map((s) => [s.slug, s]));
+  const updatedSaved = saved.map((s) => {
+    const matchingSeed = seedMap.get(s.slug);
+    return matchingSeed ? { ...s, ...matchingSeed } : s;
+  });
+  const savedSlugs = new Set(updatedSaved.map((s) => s.slug));
+  const missingSeeds = GIATMARA_SKILLS.filter((s) => !savedSlugs.has(s.slug));
+  return [...updatedSaved, ...missingSeeds];
+}
 
 export function PlatformProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>("ms");
+  const [theme, setTheme] = useState<ThemeMode>("light");
   const [authRole, setAuthRole] = useState<AuthRole>("GUEST");
   const [trainees, setTrainees] = useState<TraineeListing[]>(INITIAL_TRAINEES);
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const [skillsList, setSkillsList] =
     useState<GiatmaraSkill[]>(GIATMARA_SKILLS);
   const [currentTraineeId, setCurrentTraineeId] = useState<string>("tr-101");
@@ -55,8 +117,36 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   // Load saved state from localStorage on client mount
   useEffect(() => {
     try {
-      const savedTrainees = localStorage.getItem(STORAGE_KEYS.TRAINEES);
-      const savedSkills = localStorage.getItem(STORAGE_KEYS.SKILLS);
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) as
+        | ThemeMode
+        | null;
+      if (savedTheme === "dark" || savedTheme === "light") {
+        setTheme(savedTheme);
+        document.documentElement.classList.toggle("dark", savedTheme === "dark");
+      }
+
+      const savedDeletedRaw = localStorage.getItem(STORAGE_KEYS.DELETED_IDS);
+      const parsedDeleted: string[] = savedDeletedRaw
+        ? JSON.parse(savedDeletedRaw)
+        : [];
+      setDeletedIds(parsedDeleted);
+
+      const savedTraineesRaw = localStorage.getItem(STORAGE_KEYS.TRAINEES);
+      if (savedTraineesRaw) {
+        const parsedTrainees: TraineeListing[] = JSON.parse(savedTraineesRaw);
+        setTrainees(mergeWithSeedTrainees(parsedTrainees, parsedDeleted));
+      } else {
+        setTrainees(INITIAL_TRAINEES);
+      }
+
+      const savedSkillsRaw = localStorage.getItem(STORAGE_KEYS.SKILLS);
+      if (savedSkillsRaw) {
+        const parsedSkills: GiatmaraSkill[] = JSON.parse(savedSkillsRaw);
+        setSkillsList(mergeWithSeedSkills(parsedSkills));
+      } else {
+        setSkillsList(GIATMARA_SKILLS);
+      }
+
       const savedCurrentId = localStorage.getItem(
         STORAGE_KEYS.CURRENT_TRAINEE_ID
       );
@@ -67,8 +157,6 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         | AuthRole
         | null;
 
-      if (savedTrainees) setTrainees(JSON.parse(savedTrainees));
-      if (savedSkills) setSkillsList(JSON.parse(savedSkills));
       if (savedCurrentId) setCurrentTraineeId(savedCurrentId);
       if (savedLang === "ms" || savedLang === "en") setLanguage(savedLang);
       if (
@@ -85,11 +173,35 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // Sync theme class on html root
+  useEffect(() => {
+    if (!hydrated) return;
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    localStorage.setItem(STORAGE_KEYS.THEME, theme);
+  }, [theme, hydrated]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === "light" ? "dark" : "light"));
+  };
+
+  // Ensure live HMR / code updates to INITIAL_TRAINEES or GIATMARA_SKILLS sync immediately
+  const seedSignature = INITIAL_TRAINEES.map((t) => t.id).join(",");
+  useEffect(() => {
+    if (!hydrated) return;
+    setTrainees((prev) => mergeWithSeedTrainees(prev, deletedIds));
+    setSkillsList((prev) => mergeWithSeedSkills(prev));
+  }, [seedSignature, hydrated, deletedIds]);
+
   // Persist changes to localStorage
   useEffect(() => {
     if (!hydrated) return;
     localStorage.setItem(STORAGE_KEYS.TRAINEES, JSON.stringify(trainees));
   }, [trainees, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem(STORAGE_KEYS.DELETED_IDS, JSON.stringify(deletedIds));
+  }, [deletedIds, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -158,6 +270,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   };
 
   const deleteTrainee = (id: string) => {
+    setDeletedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
     setTrainees((prev) => {
       const remaining = prev.filter((t) => t.id !== id);
       if (currentTraineeId === id && remaining.length > 0) {
@@ -201,8 +314,10 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
 
   const resetDemoData = () => {
     localStorage.removeItem(STORAGE_KEYS.TRAINEES);
+    localStorage.removeItem(STORAGE_KEYS.DELETED_IDS);
     localStorage.removeItem(STORAGE_KEYS.SKILLS);
     localStorage.removeItem(STORAGE_KEYS.CURRENT_TRAINEE_ID);
+    setDeletedIds([]);
     setTrainees(INITIAL_TRAINEES);
     setSkillsList(GIATMARA_SKILLS);
     setCurrentTraineeId("tr-101");
@@ -213,6 +328,8 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       value={{
         language,
         setLanguage,
+        theme,
+        toggleTheme,
         authRole,
         setAuthRole,
         logout,

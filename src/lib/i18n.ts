@@ -4,8 +4,8 @@ export type Language = "ms" | "en";
 
 export const TRANSLATIONS = {
   ms: {
-    brandTitle: "Direktori Pakar Kemahiran",
-    brandSubtitle: "Rangkaian Tenaga Mahir Bertauliah Malaysia",
+    brandTitle: "SkillHub",
+    brandSubtitle: "Direktori Pakar Kemahiran Malaysia",
     navExplore: "Cari Pakar",
     navExpertPanel: "Panel Pakar",
     navDirectory: "Direktori",
@@ -13,16 +13,16 @@ export const TRANSLATIONS = {
     signOut: "Log Keluar",
     registerExpert: "Daftar Pakar",
     heroHeadline:
-      "Cari & Hubungi Terus Pakar Kemahiran Bertauliah Di Daerah Anda.",
+      "Cari & Hubungi Terus Pakar Kemahiran Di Daerah Anda.",
     heroSubline:
-      "Pilih bidang kemahiran di bawah untuk berhubung terus dengan tenaga mahir berpengalaman tanpa caj orang tengah.",
+      "Pilih bidang kemahiran di bawah untuk berhubung terus dengan pakar berpengalaman tanpa caj orang tengah.",
     safetyBannerTitle: "Peringatan Keselamatan Pelanggan:",
     safetyBannerDesc:
       "Sila berjumpa secara bersemuka, periksa kerja/kerosakan, dan sahkan identiti pakar terlebih dahulu sebelum membuat sebarang bayaran bagi mengelakkan penipuan (scam).",
     chooseSkillTitle: "Pilih Bidang Kemahiran (Klik Ikon Untuk Tapis):",
     allSkills: "Semua Kemahiran",
     searchLabel: "Carian Kata Kunci / Nama / Kemahiran",
-    searchPlaceholder: "Contoh: pendawaian, aircond, paip, kimpalan...",
+    searchPlaceholder: "Contoh: pendawaian, aircond, paip, jahitan, komputer...",
     stateLabel: "Negeri",
     allStates: "Semua Negeri",
     districtLabel: "Daerah",
@@ -38,7 +38,7 @@ export const TRANSLATIONS = {
     cardGeneralSkill: "Kemahiran Umum",
     cardAvailableTime: "Waktu & Hari Operasi",
     cardExpertNamePhone: "Pakar & No. Telefon",
-    cardCertExp: "Sijil & Pengalaman",
+    cardCertExp: "Kelayakan & Pengalaman",
     cardRateLabel: "Kadar Harga",
     cardRateConfidential: "Sulit (Bincang Ikut Skop Kerja)",
     cardYearsExp: "Tahun Pengalaman",
@@ -47,12 +47,12 @@ export const TRANSLATIONS = {
     statusAvailable: "Sedia Menerima Kerja",
     statusBusy: "Jadual Penuh Hari Ini",
     statusAway: "Tidak Aktif / Berehat",
-    agencyPermissionNote:
-      "Penyertaan terbuka kepada pakar kemahiran lepasan TVET (GIATMARA, IKM, KKTM, ILP & setaraf). Penggunaan logo rasmi agensi tertakluk kepada kebenaran bertulis agensi berkaitan.",
+    platformNote:
+      "Terbuka kepada semua pakar kemahiran bebas, juruteknik, dan usahawan perkhidmatan di seluruh Malaysia.",
   },
   en: {
-    brandTitle: "Skilled Specialist Directory",
-    brandSubtitle: "Malaysia Certified Technical Professionals Network",
+    brandTitle: "SkillHub",
+    brandSubtitle: "Malaysia Skilled Specialist Directory",
     navExplore: "Find Experts",
     navExpertPanel: "Expert Panel",
     navDirectory: "Directory",
@@ -60,16 +60,16 @@ export const TRANSLATIONS = {
     signOut: "Log Out",
     registerExpert: "Join as Expert",
     heroHeadline:
-      "Find & Contact Certified Skilled Specialists Directly in Your District.",
+      "Find & Contact Skilled Specialists Directly in Your District.",
     heroSubline:
-      "Select a skill icon below to connect directly with experienced working professionals with zero middleman fees.",
+      "Select a skill icon below to connect directly with experienced independent professionals with zero middleman fees.",
     safetyBannerTitle: "Client Safety Precaution:",
     safetyBannerDesc:
       "Always meet the specialist in person, inspect the job scope, and verify their work before making any payment to avoid scams.",
     chooseSkillTitle: "Select a Skill Category (Click Icon to Filter):",
     allSkills: "All Skills",
     searchLabel: "Keyword / Name / Skill Search",
-    searchPlaceholder: "e.g. wiring, aircond, plumbing, welding...",
+    searchPlaceholder: "e.g. wiring, aircond, plumbing, tailoring, computer...",
     stateLabel: "State (Negeri)",
     allStates: "All States",
     districtLabel: "District (Daerah)",
@@ -85,7 +85,7 @@ export const TRANSLATIONS = {
     cardGeneralSkill: "General Skills",
     cardAvailableTime: "Available Days & Hours",
     cardExpertNamePhone: "Specialist & Phone No.",
-    cardCertExp: "Certificates & Experience",
+    cardCertExp: "Qualifications & Experience",
     cardRateLabel: "Service Rate",
     cardRateConfidential: "Confidential (Quote by Scope)",
     cardYearsExp: "Years Experience",
@@ -94,8 +94,7 @@ export const TRANSLATIONS = {
     statusAvailable: "Available Now",
     statusBusy: "Booked Today",
     statusAway: "Away / Offline",
-    agencyPermissionNote:
-      "Open to certified TVET working professionals (GIATMARA, IKM, KKTM, ILP & equivalent). Official agency logos are subject to formal agency permission.",
+    platformNote:
+      "Open to all independent skilled specialists, technicians, and service providers across Malaysia.",
   },
 };
-

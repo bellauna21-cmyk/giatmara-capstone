@@ -3,9 +3,9 @@ import "./globals.css";
 import { PlatformProvider } from "@/context/PlatformContext";
 
 export const metadata: Metadata = {
-  title: "GIATMARA SkillsHub | Direktori Kemahiran & Usahawan Teknikal Malaysia",
+  title: "SkillHub | Direktori Pakar Kemahiran Malaysia",
   description:
-    "Platform direktori kemahiran dan pengiklanan servis pelatih serta lepasan GIATMARA di seluruh Malaysia.",
+    "Platform direktori terbuka untuk mencari dan menghubungi terus pakar kemahiran tempatan di seluruh Malaysia.",
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="ms">
       <body className="antialiased bg-slate-50 text-slate-900">
         <PlatformProvider>{children}</PlatformProvider>
       </body>

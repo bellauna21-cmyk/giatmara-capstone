@@ -35,7 +35,7 @@ export function validateProfileUpdate(body: Record<string, unknown>): {
   }
 
   if (body.planTier) {
-    const validTiers: PlanTier[] = ["BASIC", "PRO", "PREMIUM"];
+    const validTiers: PlanTier[] = ["TRIAL", "BASIC", "PRO"];
     if (!validTiers.includes(body.planTier as PlanTier)) {
       errors.push("Invalid subscription plan tier.");
     }
